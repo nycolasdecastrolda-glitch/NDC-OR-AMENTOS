@@ -124,7 +124,8 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 .quick{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,48px);gap:6px}
 .quick button{padding:0;font-size:20px}
 .seg{display:grid;grid-template-columns:28px minmax(0,1fr) 92px 40px;gap:6px;align-items:center}
-.seg span{font-size:13px;color:var(--mut)}.seg>button{padding:0;min-height:40px}.tg{grid-column:2/-1;display:flex;gap:6px;margin-bottom:4px}.tg button{min-height:34px;font-size:13px;padding:0 10px;background:transparent;border:1px solid var(--line)}.tg button.on{background:#e3a72f;color:#10201f;border-color:#e3a72f}.tg .dm.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.seg span{font-size:13px;color:var(--mut)}.seg>button{padding:0;min-height:40px}.tg{grid-column:2/-1;display:flex;gap:6px;margin-bottom:4px}.tg button{min-height:34px;font-size:13px;padding:0 10px;background:transparent;border:1px solid var(--line)}.tg button.on{background:#e3a72f;color:#10201f;border-color:#e3a72f}.tg .ex.on{background:#6b7682;color:#fff;border-color:#6b7682}.tools button.ex.on{background:#6b7682;color:#fff}
+.tg .dm.on{background:var(--bad);color:#fff;border-color:var(--bad)}
 .vr{border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px}.vr1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px}.vr1 button{padding:0;min-height:40px}.vr2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vr2 label{font-size:11px;margin:0}.vr2 input,.vr2 select{padding:7px 6px}
 .tools .pvb{background:#F5DABF;color:#0F3D3A;border-color:#e0c3a3}
 .svc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.svl{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600;color:var(--ink);margin:0}.svl input{width:22px;height:22px;flex:none}.svs{display:grid;gap:10px;margin-top:10px;padding-left:32px}.svs .svl{font-weight:400;font-size:15px}.nt{font-size:13px;color:var(--mut);margin:0}
@@ -589,6 +590,7 @@ function medMain(m){fixMed(m);const c=calc(m);return m.tipo==='teto'?fm(c.chao)+
 function medResumo(m){
   const c=calc(m),s=m.sv,t=m.tipo;let r=[];
   if(t==='ext'||t==='int'){r.push(`Paredes: ${fm(c.per)} m · pé-direito ${fm(c.H)} m`);r.push(`Área de parede: ${fm(c.bruta)} m² − vãos ${fm(c.vaos)} m²${c.demP?` − aberturas ${fm(c.demP)} m²`:''} = ${fm(c.liq)} m²`);
+    if(m.segs.some(g=>g.nf))r.push(`Paredes que já existem (não incluídas): ${m.segs.map((g,i)=>g.nf?i+1:0).filter(Boolean).join(', ')}`);
     if(t==='ext'&&s.cap)r.push(`Capoto com EPS de ${num(s.mm)} mm`);if(t==='int'&&c.tIn>0.0005)r.push(`Espessura que entra na divisão: ${fm(c.tIn*1000,0)} mm`+(c.util?` · medidas úteis: ${c.util.L.map(x=>fm(x,2)).join(' × ')} m · área útil ${fm(c.util.area)} m²`:''));const vc=Object.entries(VT).map(([k,x])=>[x.n,m.vaos.filter(v=>v.tp===k).length]).filter(q=>q[1]);if(vc.length)r.push(vc.map(([a,b])=>`${a}s: ${b}`).join(' · '));if(c.colA)r.push(`Colunas a forrar: ${m.cols.length} (${fm(c.colA)} m²)`);if(c.demA)r.push(`Demolição: ${fm(c.demA)} m²`);if(t==='int'&&s.piso&&c.chao)r.push(`Piso: ${fm(c.chao)} m²`)}
   if(t==='teto'){r.push(`Área de teto: ${fm(c.chao)} m² · perímetro ${fm(c.perT)} m`);if(s.sanca)r.push(`Sanca: ${fm(c.sancaL)} ml${s.led?' com LED':''}`)}
   if(t==='tel')r.push(`Área em planta: ${fm(c.chao)} m² · inclinação ${fm(num(s.inc),0)}% · beiral ${fm(num(s.beiral)*100,0)} cm`,`Área de telhado: ${fm(c.roof)} m²`);
@@ -744,7 +746,7 @@ function bandsFor(m,K=1){
   return B;
 }
 const shoe=P=>{let a=0;for(let i=0;i<P.length-1;i++)a+=P[i][0]*P[i+1][1]-P[i+1][0]*P[i][1];return a/2};
-function offsetPoly(P,dd,ccw){const n=P.length-1,Ls=[];for(let i=0;i<n;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;Ls.push([[a[0]+(ccw?-dy:dy)/l*dd,a[1]+(ccw?dx:-dx)/l*dd],[dx,dy]])}
+function offsetPoly(P,D,ccw){const n=P.length-1,Ls=[];for(let i=0;i<n;i++){const dd=Array.isArray(D)?D[i]||0:D,a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;Ls.push([[a[0]+(ccw?-dy:dy)/l*dd,a[1]+(ccw?dx:-dx)/l*dd],[dx,dy]])}
   const Q=[];for(let i=0;i<n;i++){const [p1,d1]=Ls[(i-1+n)%n],[p2,d2]=Ls[i];const den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-9)Q.push(p2);else{const q=((p2[0]-p1[0])*d2[1]-(p2[1]-p1[1])*d2[0])/den;Q.push([p1[0]+d1[0]*q,p1[1]+d1[1]*q])}}Q.push(Q[0]);return Q}
 function plEsp(m){const s=m.sv,np=num(s.np)||1,pe=num(s.pe)||0.0125;return num(s.mt)/1000+(s.plT==='div'?2:1)*np*pe}
 const isWall=m=>m.tipo==='ext'||m.tipo==='int';
@@ -761,20 +763,20 @@ function pts(m){let [x,y]=m.o||[0,0];x=num(x);y=num(y);const P=[[x,y]];for(const
 const colPer=c=>{const w=num(c.w),d=num(c.d),f=num(c.f)||3;return f>=4?2*(w+d):f===3?w+2*d:f===2?w+d:w};
 function calc(m){
   const P=pts(m),H=num(m.alt),W=isWall(m),sv=m.sv||{};
-  const live=m.segs.filter(s=>!(W&&s.dem));
+  const live=m.segs.filter(s=>!(W&&(s.dem||s.nf)));
   const per=live.reduce((a,s)=>a+num(s.l),0),perT=m.segs.reduce((a,s)=>a+num(s.l),0);
   const last=P[P.length-1],closed=m.segs.length>=3&&Math.hypot(last[0]-P[0][0],last[1]-P[0][1])<0.03;
   let ar=0;for(let i=0;i<P.length-1;i++)ar+=P[i][0]*P[i+1][1]-P[i+1][0]*P[i][1];ar/=2;
   const chao=closed?Math.abs(ar):0;
-  const vaos=W?(m.vaos||[]).filter(v=>!(v.s>=0&&m.segs[v.s]&&m.segs[v.s].dem)).reduce((a,v)=>a+num(v.w)*num(v.h),0):0,bruta=per*H;
-  const demP=W?(m.dems||[]).filter(z=>m.segs[z.s]&&!m.segs[z.s].dem).reduce((a,z)=>a+num(z.w)*num(z.h),0):0;
+  const vaos=W?(m.vaos||[]).filter(v=>!(v.s>=0&&m.segs[v.s]&&(m.segs[v.s].dem||m.segs[v.s].nf))).reduce((a,v)=>a+num(v.w)*num(v.h),0):0,bruta=per*H;
+  const demP=W?(m.dems||[]).filter(z=>m.segs[z.s]&&!m.segs[z.s].dem&&!m.segs[z.s].nf).reduce((a,z)=>a+num(z.w)*num(z.h),0):0;
   const demW=W?m.segs.filter(s=>s.dem).reduce((a,s)=>a+num(s.l)*H,0):0;
   const sancaL=m.tipo==='teto'&&sv.sanca?m.segs.filter(s=>s.sc).reduce((a,s)=>a+num(s.l),0):0;
   const colA=m.tipo==='int'?(m.cols||[]).reduce((a,c)=>a+colPer(c)*H,0):0;
   let roof=0;if(m.tipo==='tel'&&closed){const b=num(sv.beiral),k=1/Math.cos(Math.atan(num(sv.inc)/100));roof=(chao+perT*b+4*b*b)*k}
   const el={};Object.keys(ELT).forEach(k=>el[k]=(m.el||[]).filter(p=>p.t===k).length);
   const B=bandsFor(m),tIn=Math.max(0,...B.map(b=>-Math.min(b.a,b.b))),tOut=Math.max(0,...B.map(b=>Math.max(b.a,b.b)));
-  let util=null;if(m.tipo==='int'&&closed&&tIn>0.0005){const U=offsetPoly(P,tIn,ar>0);util={P:U,L:U.slice(0,-1).map((p,i)=>Math.hypot(U[i+1][0]-p[0],U[i+1][1]-p[1])),area:Math.abs(shoe(U))}}
+  let util=null;if(m.tipo==='int'&&closed&&tIn>0.0005){const U=offsetPoly(P,m.segs.map(g=>g.nf||g.dem?0:tIn),ar>0);util={P:U,L:U.slice(0,-1).map((p,i)=>Math.hypot(U[i+1][0]-p[0],U[i+1][1]-p[1])),area:Math.abs(shoe(U))}}
   return {P,per,perT,H,bruta,vaos,demP,demA:demP+demW,liq:Math.max(0,bruta-vaos-demP),closed,chao,ccw:ar>0,sancaL,colA,roof,el,tIn,tOut,util};
 }
 /* retângulo do telhado em planta: eixo u ao longo da parede mais comprida */
@@ -797,13 +799,13 @@ function openMed(m){
 async function saveMed(quiet){const m=S.med;if(!m)return;if(m._new){delete m._new;S.meds.push(m)}await put('medidas',m);if(!quiet)toast('Medição guardada')}
 function renderTools(){
   const m=S.med,t=[['start','📍 Início'],['draw','✎ Desenhar']];
-  if(isWall(m)){t.push(['dem','⛏ Demolir']);Object.entries(VT).forEach(([k,x])=>t.push(['v:'+k,x.n]))}
+  if(isWall(m)){t.push(['nf','Já existe'],['dem','⛏ Demolir']);Object.entries(VT).forEach(([k,x])=>t.push(['v:'+k,x.n]))}
   if(m.tipo==='int')t.push(['col','▣ Coluna']);
   if(m.tipo==='ele')Object.entries(ELT).forEach(([k,e])=>t.push(['el:'+k,e.n]));
-  $('#tools').innerHTML=t.map(([k,l])=>`<button data-t="${k}" class="${k==='dem'?'dm ':''}${V.mode===k?'on':''}"${k.startsWith('el:')?` style="border-left:5px solid ${ELT[k.slice(3)].c}"`:''}>${esc(l)}</button>`).join('')+
+  $('#tools').innerHTML=t.map(([k,l])=>`<button data-t="${k}" class="${k==='dem'?'dm ':k==='nf'?'ex ':''}${V.mode===k?'on':''}"${k.startsWith('el:')?` style="border-left:5px solid ${ELT[k.slice(3)].c}"`:''}>${esc(l)}</button>`).join('')+
     (isWall(m)?`<button data-t="pv" class="pvb">Planta: ${{osso:'Osso',acab:'Acabado',est:'Estrutura'}[V.pv||'osso']}</button>`:'')+'<button data-t="fit">Enquadrar</button><button data-t="zi" aria-label="Aproximar">＋</button><button data-t="zo" aria-label="Afastar">－</button><button data-t="undo">↶ Desfazer</button>';
 }
-const HINT={start:'Toca na grelha onde começa o desenho (encosta aos cantos das outras divisões)',draw:'Toca na grelha para marcar cada canto',dem:'Toca numa parede para a marcar para demolição',col:'Toca na grelha para pôr uma coluna (toca nela outra vez para tirar)'};
+const HINT={nf:'Toca nas paredes que já existem e não vais fazer',start:'Toca na grelha onde começa o desenho (encosta aos cantos das outras divisões)',draw:'Toca na grelha para marcar cada canto',dem:'Toca numa parede para a marcar para demolição',col:'Toca na grelha para pôr uma coluna (toca nela outra vez para tirar)'};
 $('#tools').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t,m=S.med;
   if(k==='pv'){V.pv={osso:'acab',acab:'est',est:'osso'}[V.pv||'osso'];renderTools();drawGrid();toast({osso:'Planta em osso (medidas como desenhadas)',acab:'Planta acabada (paredes com a espessura final e medidas úteis)',est:'Planta de estrutura (montantes, lã e placas) — aproxima para ver melhor'}[V.pv]);return}
   if(k==='fit')return fit();if(k==='zi')return zoom(1.25);if(k==='zo')return zoom(0.8);
@@ -843,7 +845,7 @@ function renderPan(){
       <div class="quick"><input id="qL" inputmode="decimal" placeholder="ex. 7,82" enterkeyhint="next">${[[0,'→'],[90,'↑'],[180,'←'],[270,'↓']].map(([a,x])=>`<button data-qa="${a}" aria-label="Direção ${x}">${x}</button>`).join('')}</div>
       <div style="font-size:12px;color:var(--mut);margin-top:4px">Enter = vira à direita automaticamente (retângulo em 4 medidas)</div></div>
     <div style="display:grid;gap:6px">${m.segs.map((g,i)=>{const opts=DIRS.some(d=>d[0]===num(g.a))?DIRS:DIRS.concat([[num(g.a),fm(num(g.a),0)+'°']]);
-      const tg=isWall(m)?`<button data-dm="${i}" class="dm ${g.dem?'on':''}" aria-pressed="${!!g.dem}">Demolir parede</button>`:t==='teto'&&s.sanca?`<button data-sc="${i}" class="${g.sc?'on':''}" aria-pressed="${!!g.sc}">Sanca nesta parede</button>`:'';
+      const tg=isWall(m)?`<button data-nf="${i}" class="ex ${g.nf?'on':''}" aria-pressed="${!!g.nf}">Já existe · não fazer</button><button data-dm="${i}" class="dm ${g.dem?'on':''}" aria-pressed="${!!g.dem}">Demolir parede</button>`:t==='teto'&&s.sanca?`<button data-sc="${i}" class="${g.sc?'on':''}" aria-pressed="${!!g.sc}">Sanca nesta parede</button>`:'';
       return `<div class="seg" data-s="${i}"><span>${i+1}</span><input data-k="l" inputmode="decimal" aria-label="Comprimento ${i+1}" value="${esc(String(g.l).replace('.',','))}"><select data-k="a" aria-label="Direção">${opts.map(([a,l])=>`<option value="${a}" ${num(g.a)===a?'selected':''}>${l}</option>`).join('')}</select><button class="ghost del" data-sx="${i}" aria-label="Remover">✕</button>${tg?`<div class="tg">${tg}</div>`:''}</div>`}).join('')||'<div class="empty" style="padding:16px">Sem medidas. Escreve 7,5 e toca em →</div>'}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="mClose" ${m.segs.length<2?'disabled':''}>⟲ Fechar contorno</button><button class="ghost" id="mClr">Limpar tudo</button></div>
     ${(['teto','tel'].includes(t)||(t==='int'&&s.piso))&&m.segs.length&&!c.closed?'<div class="empty" style="padding:10px;font-size:14px">Fecha o contorno para calcular a área.</div>':''}
@@ -880,7 +882,8 @@ function renderPan(){
     pb.querySelectorAll('[data-s]').forEach(r=>r.onchange=r.oninput=e=>{const k=e.target.dataset.k;if(!k)return;m.segs[r.dataset.s][k]=num(e.target.value);sv()});
     $$('[data-sx]').forEach(b=>b.onclick=()=>{m.segs.splice(+b.dataset.sx,1);renderPan();sv()});
     $$('[data-sc]').forEach(b=>b.onclick=()=>{const g=m.segs[+b.dataset.sc];g.sc=!g.sc;renderPan();sv()});
-    $$('[data-dm]').forEach(b=>b.onclick=()=>{const g=m.segs[+b.dataset.dm];g.dem=!g.dem;renderPan();sv()});
+    $$('[data-dm]').forEach(b=>b.onclick=()=>{const g=m.segs[+b.dataset.dm];g.dem=!g.dem;if(g.dem)g.nf=false;renderPan();sv()});
+    $$('[data-nf]').forEach(b=>b.onclick=()=>{const g=m.segs[+b.dataset.nf];g.nf=!g.nf;if(g.nf)g.dem=false;renderPan();sv()});
     pb.querySelectorAll('[data-v]').forEach(r=>r.oninput=r.onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=m.vaos[r.dataset.v];
       if(k==='tp'){if(e.type!=='change'||v.tp===e.target.value)return;const d=VT[e.target.value];Object.assign(v,{tp:e.target.value,w:d.w,h:d.h,y:d.y,d:d.d});renderPan();sv();return}
       if(k==='op'){v.op=e.target.value;sv();return}
@@ -934,17 +937,17 @@ function renderPan(){
     $('#scNone')&&($('#scNone').onclick=()=>{m.segs.forEach(g=>g.sc=false);sv();toast('Sanca tirada de todas as paredes')});
   }else{
     const c=calc(m),L=medLines(m),cards=[];
-    if(isWall(m)){cards.push([fm(c.per)+' m','comprimento de paredes'],[fm(c.liq)+' m²','área de parede (1 face)'],[fm(c.vaos)+' m²','vãos descontados']);if(t==='int'&&c.tIn>0.0005)cards.push([fm(c.tIn*1000,0)+' mm','espessura que entra na divisão']);if(c.util)cards.push([fm(c.util.area)+' m²','área útil (depois da obra)']);if(t==='ext'&&c.tOut>0.0005)cards.push([fm(c.tOut*1000,0)+' mm','espessura acrescentada por fora']);if(c.closed)cards.push([fm(c.chao)+' m²','pavimento']);if(c.colA)cards.push([fm(c.colA)+' m²','colunas a forrar']);if(c.demA)cards.push([fm(c.demA)+' m²','demolição','r'])}
+    if(isWall(m)){cards.push([fm(c.per)+' m','comprimento de paredes'],[fm(c.liq)+' m²','área de parede (1 face)'],[fm(c.vaos)+' m²','vãos descontados']);if(m.segs.some(g=>g.nf))cards.push([m.segs.filter(g=>g.nf).length+'','paredes que já existem (não entram)']);if(t==='int'&&c.tIn>0.0005)cards.push([fm(c.tIn*1000,0)+' mm','espessura que entra na divisão']);if(c.util)cards.push([fm(c.util.area)+' m²','área útil (depois da obra)']);if(t==='ext'&&c.tOut>0.0005)cards.push([fm(c.tOut*1000,0)+' mm','espessura acrescentada por fora']);if(c.closed)cards.push([fm(c.chao)+' m²','pavimento']);if(c.colA)cards.push([fm(c.colA)+' m²','colunas a forrar']);if(c.demA)cards.push([fm(c.demA)+' m²','demolição','r'])}
     if(t==='teto')cards.push([c.closed?fm(c.chao)+' m²':'—','área de teto'],[fm(c.perT)+' m','perímetro']),s.sanca&&cards.push([fm(c.sancaL)+' ml','sanca']);
     if(t==='tel')cards.push([c.closed?fm(c.chao)+' m²':'—','área em planta'],[fm(c.roof)+' m²','área de telhado'],[fm(num(s.inc),0)+'%','inclinação']);
     if(t==='ele')Object.entries(ELT).forEach(([k,e])=>cards.push([c.el[k],e.n]));
     const plac=(t==='int'&&s.pl)?c.liq*(s.plT==='div'?2:1)*(num(s.np)||1):(t==='teto'&&s.pl)?c.chao:0;
-    const ut=c.util?`<div><h3 style="font-size:16px;margin-bottom:6px">Medidas úteis (osso → acabado)</h3><table><thead><tr><th>Parede</th><th>Osso</th><th>Útil</th></tr></thead><tbody>${m.segs.map((g,i)=>`<tr><td>${i+1}</td><td>${fm(num(g.l))} m</td><td><b>${fm(c.util.L[i]||0,3)} m</b></td></tr>`).join('')}</tbody></table><p class="nt">Ex.: ${fm(num(m.segs[0]?.l))} m − 2 × ${mmT(c.tIn*1000)} mm = ${fm(c.util.L[0]||0,3)} m</p></div>`:'';
+    const ut=c.util?`<div><h3 style="font-size:16px;margin-bottom:6px">Medidas úteis (osso → acabado)</h3><table><thead><tr><th>Parede</th><th>Osso</th><th>Útil</th></tr></thead><tbody>${m.segs.map((g,i)=>`<tr><td>${i+1}</td><td>${fm(num(g.l))} m</td><td><b>${fm(c.util.L[i]||0,3)} m</b></td></tr>`).join('')}</tbody></table>${(()=>{const i=m.segs.findIndex((g,j)=>num(g.l)-(c.util.L[j]||0)>0.0005);return i<0?'':`<p class="nt">Ex.: parede ${i+1}: ${fm(num(m.segs[i].l))} m − ${mmT((num(m.segs[i].l)-c.util.L[i])*1000)} mm de pladur nas pontas = ${fm(c.util.L[i],3)} m</p>`})()}</div>`:'';
     pb.innerHTML=`<div class="sum">${cards.map(([v,l,r])=>`<div${r?' style="background:#fbe4e5"':''}><b${r?' style="color:var(--bad)"':''}>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
     ${ut}<div><h3 style="font-size:16px;margin-bottom:6px">Vai para o orçamento</h3><table><thead><tr><th>Serviço</th><th>Qtd</th></tr></thead><tbody>
     ${L.map(l=>`<tr><td>${esc(PR[l.k].n)}</td><td>${fm(l.q)} ${esc(l.u)}</td></tr>`).join('')||'<tr><td colspan="2" style="color:var(--mut)">Escolhe os serviços no separador Serviços.</td></tr>'}
     </tbody></table></div>
-    ${plac?`<div><h3 style="font-size:16px;margin-bottom:6px">Materiais estimados</h3><table><tbody><tr><td>Placas de pladur 1,20×2,60 (+5%)</td><td>${Math.ceil(plac/3.12*1.05)} un</td></tr>${t==='int'&&s.pl&&s.plT==='div'?`<tr><td>Montantes (cada 60 cm)</td><td>${fm(m.segs.filter(g=>!g.dem).reduce((a,g)=>a+Math.ceil(num(g.l)/0.6)+1,0)*c.H,1)} ml</td></tr>`:''}${t==='teto'&&s.pl?`<tr><td>Perfis F47 (aprox.)</td><td>${fm(c.chao*3.3,1)} ml</td></tr>`:''}${t==='teto'&&s.sanca?`<tr><td>Placa para sanca</td><td>${fm(c.sancaL*(num(s.sw)+num(s.sh)))} m²</td></tr>`:''}</tbody></table></div>`:''}
+    ${plac?`<div><h3 style="font-size:16px;margin-bottom:6px">Materiais estimados</h3><table><tbody><tr><td>Placas de pladur 1,20×2,60 (+5%)</td><td>${Math.ceil(plac/3.12*1.05)} un</td></tr>${t==='int'&&s.pl&&s.plT==='div'?`<tr><td>Montantes (cada 60 cm)</td><td>${fm(m.segs.filter(g=>!g.dem&&!g.nf).reduce((a,g)=>a+Math.ceil(num(g.l)/0.6)+1,0)*c.H,1)} ml</td></tr>`:''}${t==='teto'&&s.pl?`<tr><td>Perfis F47 (aprox.)</td><td>${fm(c.chao*3.3,1)} ml</td></tr>`:''}${t==='teto'&&s.sanca?`<tr><td>Placa para sanca</td><td>${fm(c.sancaL*(num(s.sw)+num(s.sh)))} m²</td></tr>`:''}</tbody></table></div>`:''}
     ${t==='ext'&&s.cap?`<p class="nt">EPS ${num(s.mm)} mm: ${fm(c.liq*1.05)} m² com 5% de quebra.</p>`:''}`;
   }
   renderStat();
@@ -1004,13 +1007,14 @@ function drawGrid(){
     m.segs.forEach((s,i)=>{const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=uy*sg,ny=-ux*sg;
       if(isWall(m)&&s.dem){cx.setLineDash([10,7]);cx.strokeStyle='#c0262f';cx.lineWidth=5;line(a[0],a[1],b[0],b[1]);cx.setLineDash([]);
         cx.lineWidth=1.5;for(let q=10;q<L-6;q+=12){const px=a[0]+ux*q,py=a[1]+uy*q;line(px-nx*7-ux*4,py-ny*7-uy*4,px+nx*7+ux*4,py+ny*7+uy*4)}}
+      else if(isWall(m)&&s.nf){if(!BM){cx.setLineDash([3,5]);cx.strokeStyle='#8e99a4';cx.lineWidth=6;line(a[0],a[1],b[0],b[1]);cx.setLineDash([])}}
       else if(!BM){cx.strokeStyle=ac;cx.lineWidth=4;line(a[0],a[1],b[0],b[1])}
       if(t==='teto'&&m.sv.sanca&&s.sc){const o=Math.max(8,num(m.sv.sw)/m.esc*z);cx.setLineDash([7,5]);cx.strokeStyle='#d08c0f';cx.lineWidth=2.5;line(a[0]+nx*o,a[1]+ny*o,b[0]+nx*o,b[1]+ny*o);cx.setLineDash([])}
     });
     if(isWall(m))m.dems.forEach(zn=>{const i=+zn.s,g=m.segs[i];if(!g||g.dem)return;const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,k=V.z/m.esc;
       const t0=Math.max(0,num(zn.x))*k,t1=Math.min(num(g.l),num(zn.x)+num(zn.w))*k;if(t1<=t0)return;cx.strokeStyle='#c0262f';cx.lineWidth=9;cx.lineCap='butt';line(a[0]+ux*t0,a[1]+uy*t0,a[0]+ux*t1,a[1]+uy*t1);cx.lineCap='round'});
     if(isWall(m))drawOps(m,c,BM);
-    if(BM&&c.util)m.segs.forEach((g,i)=>{if(g.dem)return;const G=segG(c,i),q=toPx(...ptG(G,G.L/2,-c.tIn-22*m.esc/V.z));label('útil '+fm(c.util.L[i]||0,3),q[0],q[1],'#2f7d4f')});
+    if(BM&&c.util)m.segs.forEach((g,i)=>{if(g.dem||g.nf)return;const G=segG(c,i),q=toPx(...ptG(G,G.L/2,-c.tIn-22*m.esc/V.z));label('útil '+fm(c.util.L[i]||0,3),q[0],q[1],'#2f7d4f')});
     if(t==='tel'&&c.closed){const r=roofRect(m,c),q=(x,y)=>toPx(...r.P(x,y)),vm=(r.v0+r.v1)/2,hs=(r.v1-r.v0)/2;
       cx.setLineDash([6,5]);cx.strokeStyle='#b4532f';cx.lineWidth=1.5;const cs=[q(r.u0,r.v0),q(r.u1,r.v0),q(r.u1,r.v1),q(r.u0,r.v1)];cx.beginPath();cs.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.closePath();cx.stroke();cx.setLineDash([]);
       cx.strokeStyle='#b4532f';cx.lineWidth=3;const f=m.sv.forma;
@@ -1018,7 +1022,7 @@ function drawGrid(){
       if(f==='4'){const a=q(r.u0+hs,vm),b=q(r.u1-hs,vm);line(...a,...b);line(...a,...cs[0]);line(...a,...cs[3]);line(...b,...cs[1]);line(...b,...cs[2])}
       if(f==='1'){line(...cs[2],...cs[3]);label('ponto alto',(cs[2][0]+cs[3][0])/2,(cs[2][1]+cs[3][1])/2-14,'#b4532f')}}
     m.segs.forEach((s,i)=>{const a=P[i],b=P[i+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
-      const nx=dy/L*20*sg,ny=-dx/L*20*sg,dm=isWall(m)&&s.dem;if(BM){const G=segG(c,i),q=toPx(...ptG(G,G.L/2,c.tOut+22*m.esc/V.z));label((dm?'DEMOLIR ':'')+fm(num(s.l))+' m',q[0],q[1],dm?'#c0262f':ac)}else label((dm?'DEMOLIR ':'')+fm(num(s.l))+' m',mx+nx,my+ny,dm?'#c0262f':ac)});
+      const nx=dy/L*20*sg,ny=-dx/L*20*sg,dm=isWall(m)&&s.dem,ne=isWall(m)&&s.nf,tx=(dm?'DEMOLIR ':'')+fm(num(s.l))+' m'+(ne?' · já existe':''),co=dm?'#c0262f':ne?'#6b7682':ac;if(BM){const G=segG(c,i),q=toPx(...ptG(G,G.L/2,c.tOut+22*m.esc/V.z));label(tx,q[0],q[1],co)}else label(tx,mx+nx,my+ny,co)});
   }
   if(t==='int')m.cols.forEach((q,i)=>{const [x,y]=toPx(q.x,q.y),w=num(q.w)/m.esc*z,d=num(q.d)/m.esc*z;cx.fillStyle='#a7a39a';cx.fillRect(x-w/2,y-d/2,w,d);cx.strokeStyle='#4d4a44';cx.lineWidth=1.5;cx.strokeRect(x-w/2,y-d/2,w,d);
     cx.beginPath();cx.moveTo(x-w/2,y-d/2);cx.lineTo(x+w/2,y+d/2);cx.moveTo(x+w/2,y-d/2);cx.lineTo(x-w/2,y+d/2);cx.stroke();label('C'+(i+1),x,y-d/2-14,'#4d4a44')});
@@ -1037,6 +1041,7 @@ function drawBands(m,c){
   const col=id=>id==='tinta'?s.cor:id==='fach'?FACH[s.fachT]:id==='alv'?'#e7c3b2':(id==='core'||id==='cav')?(s.la?'#efd48d':'#f4f5f7'):MAT[id]?.c||'#ccc';
   for(let i=0;i<n;i++){const g=m.segs[i];if(g.dem)continue;const G=segG(c,i),cl0=c.closed||i>0,cl1=c.closed||i<n-1;
     const dr=(oa,ob,f,st,lw,t0=0,t1=G.L,e0=cl0,e1=cl1)=>polyPx(quadPx(c,G,oa,ob,t0,t1,e0,e1),f,st,lw);
+    if(g.nf){const ext=m.tipo==='ext';dr(0,ext?-0.15:0.15,'#d6d2cb','#6b7682',1);continue}
     const al=B.find(b=>b.id==='alv');if(al)dr(al.a,al.b,'#e7c3b2','#9c5d45',1);
     const nb=B.filter(b=>b.id!=='alv');if(!nb.length)continue;
     if(!est){const lo=Math.min(...nb.map(b=>Math.min(b.a,b.b))),hi=Math.max(...nb.map(b=>Math.max(b.a,b.b))),top=nb.find(b=>PLT(b.id))||nb[0];dr(lo,hi,s.pint?s.cor:col(top.id),'#0F3D3A',1.5);continue}
@@ -1099,9 +1104,10 @@ cv.addEventListener('pointerup',e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=
   if(mode==='start'||(mode==='draw'&&!m.segs.length)){const [x,y]=snapStart(e.offsetX,e.offsetY),o=pts(m)[0],dx=x-o[0],dy=y-o[1];
     m.o=[+x.toFixed(3),+y.toFixed(3)];m.cols.forEach(q=>{q.x+=dx;q.y+=dy});m.el.forEach(q=>{q.x+=dx;q.y+=dy});
     if(mode==='start'){V.mode='draw';renderTools();toast('Início marcado. Agora escreve as medidas ou toca nos cantos')}V.hover=null;renderPan();drawGrid();return}
-  if(mode==='dem'){const P=pts(m).map(p=>toPx(...p));let best=-1,bd=24;
+  if(mode==='dem'||mode==='nf'){const P=pts(m).map(p=>toPx(...p));let best=-1,bd=24;
     m.segs.forEach((g,i)=>{const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;const q=Math.max(0,Math.min(1,((e.offsetX-a[0])*dx+(e.offsetY-a[1])*dy)/L2));const d=Math.hypot(a[0]+dx*q-e.offsetX,a[1]+dy*q-e.offsetY);if(d<bd){bd=d;best=i}});
-    if(best>=0){m.segs[best].dem=!m.segs[best].dem;renderPan();drawGrid();toast(m.segs[best].dem?`Parede ${best+1} marcada para demolir`:`Parede ${best+1} mantida`)}}
+    if(best>=0){const g=m.segs[best];g[mode]=!g[mode];if(g[mode])g[mode==='dem'?'nf':'dem']=false;renderPan();drawGrid();
+      toast(mode==='dem'?(g.dem?`Parede ${best+1} marcada para demolir`:`Parede ${best+1} mantida`):(g.nf?`Parede ${best+1}: já existe, não entra no orçamento`:`Parede ${best+1}: volta a entrar`))}}
   else if(mode==='draw'){const [x,y]=snapPt(e.offsetX,e.offsetY),l=pts(m).pop();const L=Math.hypot(x-l[0],y-l[1]);
     if(L>0.01){m.segs.push({l:+L.toFixed(2),a:+((Math.atan2(y-l[1],x-l[0])*180/Math.PI+360)%360).toFixed(2),sc:m.tipo==='teto'&&m.sv.sanca});V.hover=null;renderPan();drawGrid()}}
   else if(mode.startsWith('v:')){const tp=mode.slice(2),c=calc(m),P=c.P.map(p=>toPx(...p));let best=-1,bd=28,bt=0;
@@ -1220,7 +1226,7 @@ function buildRoom(g,m,main){
     for(let i=0;i<xs.length-1;i++){const x0=xs[i],x1=xs[i+1];if(x1-x0<0.003)continue;const xm=(x0+x1)/2;
       const holes=ops.filter(q=>q.x0<xm&&q.x1>xm).map(q=>[Math.max(y0,q.y0),Math.min(y0+h,q.y1)]).filter(r=>r[1]>r[0]).sort((u,v)=>u[0]-v[0]);
       let yy=y0;holes.forEach(([h0,h1])=>{if(h0>yy)box(p0,d,nv,x0,x1,off,t,yy,h0-yy,id);yy=Math.max(yy,h1)});if(y0+h>yy+0.001)box(p0,d,nv,x0,x1,off,t,yy,y0+h-yy,id)}};
-  const wood=new T.MeshStandardMaterial({color:'#8a5a32',roughness:.6}),glass=new T.MeshStandardMaterial({color:'#9cc8e8',transparent:true,opacity:.35,roughness:.1,metalness:.1,depthWrite:false}),frame=new T.MeshStandardMaterial({color:'#3b4248',roughness:.5}),stone=matFor('col',1,1);stone.color.set('#8b8378');
+  const exM=new T.MeshStandardMaterial({color:'#d6d2cb',roughness:.95}),wood=new T.MeshStandardMaterial({color:'#8a5a32',roughness:.6}),glass=new T.MeshStandardMaterial({color:'#9cc8e8',transparent:true,opacity:.35,roughness:.1,metalness:.1,depthWrite:false}),frame=new T.MeshStandardMaterial({color:'#3b4248',roughness:.5}),stone=matFor('col',1,1);stone.color.set('#8b8378');
   for(let i=0;i<n;i++){
     const sg=m.segs[i];
     const a=[P[i][0],-P[i][1]],b=[P[i+1][0],-P[i+1][1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.01)continue;
@@ -1232,7 +1238,8 @@ function buildRoom(g,m,main){
     if(W&&sg.dem){const [f0,f1]=ex(c.closed?(lo+hi)/2:0);box(a,d,nv,f0,f1,(lo+hi)/2,hi-lo+0.02,0,H,demM());continue}
     const vs=W?m.vaos.filter(v=>+v.s===i):[];
     const ops=vs.filter(v=>v.tp!=='lar').map(v=>{const x0=Math.max(0,Math.min(L,num(v.x)));return {v,x0,x1:Math.min(L,x0+num(v.w)),y0:v.tp==='jan'?num(v.y):0,y1:(v.tp==='jan'?num(v.y):0)+num(v.h)}});
-    for(const bd of B){const o=(bd.a+bd.b)/2,tt=Math.abs(bd.b-bd.a),[f0,f1]=ex(c.closed?o:0);
+    if(W&&sg.nf){const ext=tp==='ext',[f0,f1]=ex(c.closed?(ext?-0.075:0.075):0);cut(a,d,nv,f0,f1,ext?-0.075:0.075,0.15,0,H,exM,ops)}
+    else for(const bd of B){const o=(bd.a+bd.b)/2,tt=Math.abs(bd.b-bd.a),[f0,f1]=ex(c.closed?o:0);
       const h=R.step&&W&&bd.k?Math.max(0.35,H-bd.k*Math.min(0.22,H/(B.length+2))):H;
       if(bd.id==='core'||bd.id==='cav'){
         cut(a,d,nv,f0,f1,o,tt,0,0.04,'mont',ops);cut(a,d,nv,f0,f1,o,tt,H-0.04,0.04,'mont',ops);
